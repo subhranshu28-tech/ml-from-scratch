@@ -1,59 +1,103 @@
-# ml-from-scratch
+# ML from Scratch
 
-Linear and logistic regression plus k-means in pure Python, with metrics and tests
+**Linear regression, logistic regression, and k-means implemented in pure Python — with metrics, JSON persistence, and a CLI.**
 
-## About
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Runtime dependencies](https://img.shields.io/badge/runtime%20deps-stdlib-2ea44f)
+![Tests](https://img.shields.io/badge/tests-unittest-4c1)
 
-# ml-from-scratch
+A learning-oriented machine-learning toolkit with no NumPy, no scikit-learn, and no hidden magic. Each model is written from the math up using plain Python lists, trained with gradient descent or Lloyd's algorithm, and evaluated with metrics implemented in the same style. It is meant to make the mechanics readable, not to replace a production ML library.
 
-Classic machine-learning algorithms implemented from first principles in plain
-Python: linear regression, logistic regression, k-means, and the metrics you
-need to judge them. No NumPy, no scikit-learn, no network, no hidden magic — just
-gradient descent, a sigmoid, squared distan
+## Models
 
-## Features
+| Model | Training | Metrics |
+| --- | --- | --- |
+| `LinearRegression` | Batch gradient descent on MSE | RMSE, MSE, learned weights/bias |
+| `LogisticRegression` | Gradient descent on log loss | Accuracy, confusion matrix |
+| `KMeans` | Lloyd's algorithm with seeded initialization | Inertia, cluster sizes, majority-mapped accuracy |
 
-- Practical, runnable application or tool
-- Well-structured and documented code
-- Includes tests where applicable
-- Real-world problem solving approach
+## Quick start
 
-## Tech Stack
-
-Compatible with full-stack web, AI/data workflows, mobile apps, or systems/CLI tools.
-
-## Quickstart
+Requires **Python 3.10+**. There are no third-party packages to install.
 
 ```bash
-cd ml-from-scratch
-# Follow project-specific setup and running instructions
+# Train all three models on generated data and print metrics
+python3 main.py demo
+
+# Train on the bundled samples
+python3 main.py train --model linear   --data data/linear_sample.csv
+python3 main.py train --model logistic --data data/logistic_sample.csv
+python3 main.py train --model kmeans   --data data/clusters_sample.csv
 ```
 
-## License
+Models are saved as JSON under `data/` by default.
 
-MIT
+## CLI reference
+
+```text
+python3 main.py train --model {linear,logistic,kmeans} --data CSV [options]
+python3 main.py evaluate --model-file MODEL.json --data CSV [options]
+python3 main.py demo [--seed N]
+```
+
+Train options:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--target` | `y` / `label` | Label column; use `none` for unlabeled k-means |
+| `--features` | all others | Comma-separated feature columns |
+| `--epochs` | model-specific | Gradient-descent epochs or k-means iterations |
+| `--lr` | model-specific | Learning rate |
+| `--k` | `3` | Number of clusters |
+| `--seed` | `7` | K-means initialization seed |
+| `--out` | `data/<model>_model.json` | Output path |
+
+```bash
+# Evaluate a saved model
+python3 main.py evaluate \
+  --model-file data/logistic_model.json \
+  --data data/logistic_sample.csv
+```
+
+## Bundled data
+
+| File | Columns | Use |
+| --- | --- | --- |
+| `data/linear_sample.csv` | `x, y` | Linear regression |
+| `data/logistic_sample.csv` | `x1, x2, label` | Binary classification |
+| `data/clusters_sample.csv` | `x1, x2, label` | Clustering (labels are optional for training) |
+
+CSV inputs must be numeric apart from the target/label column.
+
+## Project layout
+
+```
+ml-from-scratch/
+├── main.py              # CLI: train, evaluate, demo
+├── ml/
+│   ├── models.py        # LinearRegression, LogisticRegression, KMeans
+│   ├── metrics.py       # RMSE, accuracy, confusion matrix, cluster accuracy
+│   ├── data.py          # CSV loading + synthetic data generators
+│   └── persistence.py   # JSON save/load
+├── data/                # Sample CSVs and saved models
+└── tests/               # unittest suites
+```
+
+## Testing
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The tests cover the models, metrics, data loading, and JSON round-tripping.
+
+## Notes and limitations
+
+- Reported metrics are **training-set** metrics unless you evaluate on a separate CSV.
+- The implementations favor clarity over speed: no vectorization, no regularization, and no mini-batching.
+- K-means uses a fixed seed for reproducibility but still assumes roughly spherical, similarly sized clusters.
+- Inputs are expected to be numeric and reasonably scaled; there is no automatic feature normalization.
 
 ---
 
-<div align="center">
-
-<a href="https://github.com/subhranshu28-tech/ml-from-scratch">
-  <img src="https://img.shields.io/badge/%E2%AD%90%20Star-ml-from-scratch-22d3ee?style=for-the-badge&logo=nodedotjs&logoColor=black" alt="Star ml-from-scratch"/>
-</a>
-
-</div>
-
-<p align="center">
-  <sub>⚡ Built as part of a portfolio of real-world projects across Full-Stack, AI/Data, Mobile, and Systems</sub>
-</p>
-
-## 🚀 How to Run
-
-### Start the Application
-python3 main.py demo  # runs demo with synthetic data, seed=7
-
-### Seed/Initialize Data
-python3 main.py train --model linear --data data/linear_sample.csv  # train linear model
-
-### Run Tests
-python3 -m pytest test/  # runs 32 standard-library tests
+Part of [@subhranshu28-tech](https://github.com/subhranshu28-tech)'s project collection.
